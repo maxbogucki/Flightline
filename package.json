@@ -1,0 +1,11 @@
+{
+  "name": "flightline",
+  "private": true,
+  "scripts": {
+    "test": "node --test flight.test.js",
+    "build": "node build.js"
+  },
+  "dependencies": {
+    "three": "0.180.0"
+  }
+}

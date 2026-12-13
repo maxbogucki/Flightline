@@ -1,0 +1,1071 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Flightline · Cape Aurelia</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #163549;
+      color: white;
+      font:
+        14px Arial,
+        sans-serif;
+      user-select: none;
+    }
+    canvas {
+      display: block;
+      touch-action: none;
+    }
+    button,
+    select {
+      border: none;
+      font: inherit;
+      font-weight: 600;
+      color: inherit;
+      cursor: pointer;
+      background: transparent;
+      padding: 10px 14px;
+      border-radius: 7px;
+    }
+    button:hover,
+    select:hover {
+      background: #ffffff26;
+    }
+    option {
+      color: #142b40;
+    }
+    header,
+    footer,
+    #task,
+    #notice,
+    #pad {
+      position: fixed;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    header {
+      top: 0;
+      left: 0;
+      right: 0;
+      justify-content: space-between;
+      padding: 21px 2.4%;
+      background: linear-gradient(#0b28394a, transparent);
+    }
+    strong {
+      font-size: 23px;
+      letter-spacing: -1px;
+      font-style: italic;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-shadow: 0 1px 6px #16394435;
+    }
+    nav,
+    .glass,
+    #panel {
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      background: #102637dc;
+      border: 1px solid #ffffff30;
+      border-radius: 11px;
+      box-shadow: 0 5px 18px #0b263322;
+      backdrop-filter: blur(12px);
+    }
+    button.active:hover,
+    .active,
+    #retry,
+    #retry:hover {
+      background: #ffb455;
+      color: #192c39;
+    }
+    #task {
+      left: 2.4%;
+      top: 94px;
+      display: block;
+      background: linear-gradient(90deg, #0e263ac9, #0e263a8c);
+      border-left: 3px solid #ffb455;
+      padding: 12px 17px;
+      border-radius: 0 9px 9px 0;
+      line-height: 1.65;
+    }
+    small,
+    label {
+      display: block;
+      font: bold 10px Arial;
+      letter-spacing: 1.65px;
+      color: #c9dce2;
+    }
+    #task small {
+      color: #ffbd65;
+      margin-bottom: 4px;
+    }
+    #task b {
+      font-size: 16px;
+    }
+    footer {
+      left: 2.4%;
+      right: 2.4%;
+      bottom: 22px;
+      justify-content: space-between;
+    }
+    #stats {
+      gap: 0;
+      padding: 13px 0;
+    }
+    #stats div {
+      padding: 0 19px;
+      border-right: 1px solid #ffffff25;
+    }
+    #stats div:last-child {
+      border: 0;
+    }
+    output {
+      font:
+        bold 25px/1.3 'SF Mono',
+        monospace;
+      letter-spacing: -1px;
+    }
+    em {
+      font: 11px Arial;
+      color: #c9dce2;
+      margin-left: 4px;
+    }
+    #notice {
+      top: 23%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #a32f24;
+      padding: 9px 16px;
+      border-radius: 7px;
+      font-weight: bold;
+    }
+    #panel {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      padding: 27px 32px;
+      width: min(430px, 94vw);
+      display: block;
+      background: #102638f5;
+    }
+    h1 {
+      margin: 9px 0 13px;
+      font-size: 32px;
+      letter-spacing: -1px;
+    }
+    p {
+      line-height: 1.65;
+      color: #cbdce6;
+    }
+    #panel p span {
+      float: right;
+      color: white;
+      font-weight: bold;
+    }
+    #panel button {
+      margin-top: 8px;
+    }
+    #pad {
+      right: 2.4%;
+      bottom: 102px;
+      font-size: 12px;
+      background: #132d3dbf;
+      padding: 8px 13px;
+      border-radius: 6px;
+    }
+    #loadout,
+    #freight {
+      padding: 4px 8px;
+      color: #ffce84;
+      background: #102434aa;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 950px) {
+      strong {
+        font-size: 0;
+      }
+      button,
+      select {
+        padding: 8px;
+        font-size: 12px;
+      }
+      #stats div {
+        padding: 0 9px;
+      }
+      output {
+        font-size: 18px;
+      }
+      #task {
+        top: 78px;
+      }
+      #pad {
+        display: none;
+      }
+    }
+    @media (max-width: 680px) {
+      header {
+        flex-wrap: wrap;
+        padding: 8px;
+      }
+      strong {
+        display: none;
+      }
+      #task {
+        top: 100px;
+        font-size: 11px;
+        padding: 7px;
+      }
+      footer {
+        flex-direction: column-reverse;
+        bottom: 7px;
+      }
+      #stats div {
+        padding: 0 6px;
+      }
+      small,
+      label {
+        font-size: 8px;
+      }
+    }
+    .cockpit {
+      --deck: min(35vh, 23vw);
+      --rim: #555951;
+      --accent: #ffb859;
+    }
+    .cockpit[data-plane='1'] {
+      --rim: #574f46;
+      --accent: #8de9ec;
+    }
+    .cockpit[data-plane='2'] {
+      --rim: #48282a;
+      --accent: #ff8469;
+    }
+    #dash {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: var(--deck);
+      background: linear-gradient(
+        180deg,
+        #1a1d20 0,
+        #0d1012 6%,
+        var(--rim) 7%,
+        #262a2c 88%,
+        #0c0e10
+      );
+      border-top: 4px solid #090d10;
+      border-radius: 8% 8% 0 0 / 18% 18% 0 0;
+      box-shadow:
+        0 -4px 10px #0f14164d,
+        inset 0 3px 2px #85898480;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 16% 68% 16%;
+      align-items: center;
+      padding: calc(var(--deck) * 0.08) 1.7vw calc(var(--deck) * 0.02);
+      color: #f6f5eb;
+      font: 600 clamp(10px, 1vw, 16px) monospace;
+      user-select: none;
+    }
+    .cockpit[data-plane='1'] #dash {
+      border-radius: 2% 2% 0 0;
+    }
+    .cockpit[data-plane='2'] #dash {
+      border-radius: 14% 14% 0 0 / 28% 28% 0 0;
+    }
+    #dials {
+      width: 100%;
+      max-height: calc(var(--deck) * 0.89);
+      aspect-ratio: 10/3;
+      object-fit: contain;
+      align-self: center;
+    }
+    #dash .console {
+      align-self: stretch;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(3px, 0.6vh, 8px);
+      padding: 0 1vw;
+    }
+    #dash .legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      letter-spacing: 1px;
+      color: #ebede8;
+      font-size: 0.88em;
+    }
+    #dash .legend b {
+      color: var(--accent);
+    }
+    #dash button {
+      cursor: pointer;
+      min-width: 0;
+      padding: 0 5px;
+      border-radius: 5px;
+      background: linear-gradient(#42474b, #222629 65%);
+      height: clamp(24px, 4.2vh, 42px);
+      font: inherit;
+      font-size: 0.93em;
+      letter-spacing: 0.4px;
+      box-shadow:
+        inset 0 1px 0 #81868b,
+        0 2px 1px #080a0c;
+      white-space: nowrap;
+      border: 1px solid #111519;
+    }
+    #dash button:hover {
+      color: var(--accent);
+      background: #303638;
+    }
+    #dash button:active,
+    #dash button[aria-pressed='true'] {
+      box-shadow: inset 0 2px 3px #0008;
+      color: #8df2c7;
+      background: #0d2422;
+    }
+    #dash button.locked {
+      color: #ffbe7b;
+    }
+    #dash button:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+    #dash .switchrow {
+      display: grid;
+      grid-template-columns: 1fr 2fr 1fr;
+      gap: 3px;
+    }
+    #dash input[type='range'] {
+      appearance: none;
+      width: 100%;
+      height: clamp(24px, 4.3vh, 42px);
+      cursor: ew-resize;
+      background: transparent;
+      touch-action: none;
+      margin: 0;
+    }
+    #dash input::-webkit-slider-runnable-track {
+      background:
+        repeating-linear-gradient(to right, #bcbdb6 0 1px, transparent 1px 10%),
+        #080c0f;
+      height: 10px;
+      box-shadow: inset 0 2px 3px #000;
+      border-radius: 3px;
+    }
+    #dash input::-webkit-slider-thumb {
+      appearance: none;
+      width: 24px;
+      height: 28px;
+      background: linear-gradient(
+        90deg,
+        #17191a,
+        #41494c 40%,
+        var(--accent) 41% 56%,
+        #505457 57%,
+        #15191c
+      );
+      border: 1px solid #161a1b;
+      margin-top: -10px;
+      box-shadow: 1px 3px 3px #0c0d0f;
+      border-radius: 5px;
+    }
+    #dash .trimrow {
+      margin-top: 5px;
+    }
+    #dash #brake {
+      touch-action: none;
+    }
+    #status {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--deck, 80px) + 12px);
+      transform: translateX(-50%);
+      background: #102637ee;
+      color: #ffcc87;
+      font-size: 13px;
+      font-weight: bold;
+      padding: 8px 15px;
+      border-radius: 8px;
+      z-index: 4;
+      pointer-events: none;
+    }
+    body.cockpit footer {
+      bottom: calc(var(--deck) + 9px);
+      font-size: 12px;
+      justify-content: flex-end;
+      left: auto;
+    }
+    body.cockpit #stats,
+    body.cockpit #pad {
+      display: none;
+    }
+    .cockpit header,
+    .cockpit footer,
+    #task {
+      z-index: 2;
+    }
+    #notice {
+      z-index: 3;
+    }
+    .clean header,
+    .clean #task,
+    .clean #guide,
+    .clean #pad,
+    .clean footer {
+      display: none;
+    }
+    #deckEntry {
+      color: #ffd297;
+    }
+    .cockpit #deckEntry {
+      display: none;
+    }
+    @media (max-width: 1050px) {
+      #dash .console {
+        padding: 0 0.4vw;
+      }
+      #dash button {
+        letter-spacing: 0;
+        font-size: 0.89em;
+      }
+      #dash .legend {
+        letter-spacing: 0;
+      }
+      #dash {
+        padding-inline: 1vw;
+      }
+      #dash .switchrow {
+        gap: 2px;
+      }
+      #dash .console button {
+        height: min(4.5vh, 3.2vw);
+      }
+    }
+    @media (max-width: 800px), (max-height: 550px) {
+      #dash {
+        grid-template-columns: 17% 66% 17%;
+        font-size: 10px;
+      }
+      #dash .console {
+        gap: 3px;
+      }
+      #dash .console button {
+        height: clamp(19px, 3.7vh, 25px);
+        padding: 0 2px;
+        font-size: 9px;
+      }
+      #dash #typeLabel,
+      #dash .trimrow {
+        display: none;
+      }
+      #dash .switchrow {
+        grid-template-columns: 1fr 1.5fr 1fr;
+      }
+      .cockpit {
+        --deck: max(138px, min(34vh, 24vw));
+      }
+      #status {
+        font-size: 11px;
+        left: 2%;
+        transform: none;
+      }
+    }
+    @media (max-width: 700px) {
+      #deckEntry {
+        display: none;
+      }
+    }
+
+    @media (min-width: 790px) {
+      #panel.result {
+        left: 2.4%;
+        width: 310px;
+        transform: translateY(-50%);
+        padding: 22px;
+      }
+      #panel.result h1 {
+        font-size: 26px;
+      }
+    }
+
+    #guide {
+      position: fixed;
+      right: 2.4%;
+      top: 94px;
+      width: 266px;
+      display: block;
+      padding: 14px 16px 11px;
+      color: #d4e2ec;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      z-index: 2;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    #wind {
+      color: #ffd398;
+      font-weight: bold;
+    }
+    #track {
+      position: relative;
+      margin: 15px 0 10px;
+      height: 6px;
+      border-radius: 2px;
+      background:
+        repeating-linear-gradient(90deg, #90abbf70 0 1px, transparent 1px 10%),
+        #7994ab40;
+    }
+    #track i {
+      position: absolute;
+      inset: 0 40%;
+      background: #53c7a4;
+      border-radius: 2px;
+    }
+    #marker {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      height: 13px;
+      width: 13px;
+      background: white;
+      border: 2px solid #203348;
+      transform: translate(-50%, -50%) rotate(45deg);
+    }
+    #cue {
+      border-top: 1px solid #ffffff26;
+      margin-top: 10px;
+      padding-top: 9px;
+      font-size: 15px;
+      color: #fff;
+      font-weight: 600;
+    }
+    #cue.urgent,
+    #targets {
+      color: #ffcc87;
+    }
+    #targets {
+      font-size: 12px;
+      margin-top: 7px;
+      line-height: 1.55;
+    }
+    #panel {
+      z-index: 5;
+      max-height: 94vh;
+      overflow: auto;
+    }
+    #panel.result {
+      width: min(355px, 94vw);
+    }
+    #panel p span.good {
+      color: #77dfbf;
+    }
+    #panel p span.miss {
+      color: #ffb455;
+    }
+    #panel.result p {
+      font-variant-numeric: tabular-nums;
+    }
+    #panel .summary {
+      display: block;
+      font-size: 13px;
+      color: #f8cb90;
+      padding: 9px 0;
+      border-block: 1px solid #ffffff25;
+      margin: 10px 0;
+    }
+    #panel .advice {
+      display: block;
+      color: #edf5fa;
+      line-height: 1.4;
+    }
+    #caption {
+      color: #ffbd65;
+    }
+    @media (max-width: 1030px) {
+      header strong {
+        font-size: 0;
+      }
+      header button,
+      header select {
+        font-size: 12px;
+        padding: 9px;
+      }
+    }
+    @media (max-width: 830px) {
+      #task,
+      #guide {
+        top: 74px;
+        font-size: 11px;
+        padding: 9px;
+      }
+      #guide {
+        width: 220px;
+      }
+      #guide small {
+        letter-spacing: 0.5px;
+      }
+      #cue {
+        font-size: 12px;
+      }
+      #targets {
+        font-size: 10px;
+      }
+      header strong {
+        display: none;
+      }
+    }
+    @media (max-width: 680px) {
+      header {
+        justify-content: center;
+      }
+      #task,
+      #guide {
+        top: 100px;
+        width: 46%;
+        padding: 7px;
+      }
+      #task small,
+      #guide small {
+        letter-spacing: 0.4px;
+      }
+      #guide .row {
+        flex-wrap: wrap;
+      }
+      #targets {
+        line-height: 1.3;
+      }
+      #track {
+        margin: 8px 0;
+      }
+      #cue {
+        margin-top: 6px;
+        padding-top: 6px;
+      }
+      #notice {
+        top: 38%;
+      }
+      #pad {
+        display: none;
+      }
+    }
+
+    #task {
+      background: linear-gradient(90deg, #0e263ae8, #0e263abe);
+    }
+    #guide {
+      background: #102637ed;
+    }
+    #marker {
+      transition: left 0.08s linear;
+    }
+    #panel.result h1 {
+      font-size: 26px;
+    }
+    @media (max-width: 980px), (max-height: 650px) {
+      .ended footer,
+      .ended header,
+      .ended #dash {
+        display: none;
+      }
+      #panel.result {
+        padding: 18px 22px;
+      }
+      #panel.result p {
+        line-height: 1.5;
+      }
+    }
+    @media (max-width: 680px) {
+      header nav {
+        flex-shrink: 0;
+      }
+      header button,
+      header select {
+        padding: 8px 6px;
+      }
+      #guide,
+      #task {
+        font-size: 11px;
+      }
+    }
+    #trim {
+      margin-top: 8px;
+      color: #bcfae0;
+    }
+    .ended #pause,
+    .ended #help,
+    .ended #view {
+      display: none;
+    }
+    .ended.cockpit footer {
+      visibility: hidden;
+    }
+    .cockpit[data-plane='5'] {
+      --rim: #164b52;
+      --accent: #ffb778;
+    }
+    .cockpit[data-plane='3'] {
+      --rim: #114453;
+      --accent: #70f4ed;
+    }
+    #speedCue {
+      font-size: 13px;
+      margin-top: 5px;
+      color: #ffcd86;
+      font-weight: bold;
+    }
+    #sink {
+      font-size: 12px;
+      color: #83eaba;
+      margin-top: 5px;
+    }
+    #sink.over {
+      color: #ffc466;
+    }
+    @media (max-width: 680px) {
+      #guide,
+      #task {
+        top: 118px;
+      }
+      #guide {
+        padding: 7px;
+      }
+      #guide .row {
+        font-size: 10px;
+      }
+      #guide #cue {
+        font-size: 11px;
+      }
+      #guide #sink {
+        font-size: 10px;
+      }
+    }
+
+    .cockpit #dash {
+      grid-template-rows: minmax(0, 1fr);
+    }
+    #dash .console,
+    #dials {
+      min-width: 0;
+      min-height: 0;
+    }
+    #dash .console button {
+      min-height: 20px;
+    }
+    #dash button:focus-visible,
+    #dash input:focus-visible {
+      outline: 2px solid #ffcc87;
+      outline-offset: 2px;
+    }
+    @media (max-width: 700px) and (orientation: portrait) {
+      .cockpit {
+        --deck: clamp(204px, 32vh, 280px);
+      }
+      .cockpit #dash {
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: auto 1fr;
+        gap: 5px 9px;
+        border-radius: 12% 12% 0 0 / 10% 10% 0 0;
+        padding: 14px 10px 8px;
+      }
+      #dash #dials {
+        grid-area: 1/1/2/3;
+        max-height: calc(var(--deck) - 134px);
+      }
+      #dash .console {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-content: center;
+        gap: 5px;
+      }
+      #dash .legend,
+      #dash input,
+      #dash .switchrow {
+        grid-column: 1/-1;
+      }
+      #dash .console button {
+        font-size: 10px;
+        letter-spacing: 0;
+        height: 24px;
+      }
+      #dash .console:last-child button {
+        white-space: normal;
+        height: 38px;
+      }
+      #dash .console:last-child {
+        grid-template-columns: 1fr 1fr;
+      }
+      #dash .legend {
+        font-size: 10px;
+      }
+      #dash input[type='range'] {
+        height: 22px;
+      }
+      #status {
+        bottom: calc(var(--deck) + 52px);
+      }
+      .cockpit footer {
+        left: 0;
+        right: 0;
+        align-items: center;
+      }
+    }
+    @media (max-height: 450px) and (orientation: landscape) {
+      .cockpit {
+        --deck: 125px;
+      }
+      .cockpit header {
+        padding: 5px 2.4%;
+      }
+      .cockpit header button,
+      .cockpit header select {
+        padding: 7px 5px;
+        font-size: 11px;
+      }
+      .cockpit #guide,
+      .cockpit #task {
+        padding: 7px 10px;
+        top: 52px;
+      }
+      .cockpit #task #targets,
+      .cockpit #guide #tracking,
+      .cockpit #guide #wind,
+      .cockpit #guide #range,
+      .cockpit #guide #offset {
+        display: none;
+      }
+      .cockpit #guide {
+        width: 190px;
+      }
+      .cockpit #guide #track {
+        margin: 3px 0;
+      }
+      #dash input[type='range'] {
+        height: 22px;
+      }
+      .cockpit #status {
+        font-size: 10px;
+        max-width: 45vw;
+      }
+    }
+    @media (max-width: 1080px) {
+      #modes button {
+        padding: 7px;
+        font-size: 12px;
+      }
+    }
+    @media (max-width: 760px) {
+      #modes button {
+        padding: 6px 4px;
+        font-size: 11px;
+      }
+    }
+    .cockpit[data-plane='6'] {
+      --rim: #182d49;
+      --accent: #ffb753;
+    }
+    .racing #track {
+      display: none;
+    }
+    .racing #cue {
+      color: #91ffe1;
+      display: block;
+    }
+    .racing #guide {
+      min-height: 0;
+    }
+    .racing #pad {
+      display: none;
+    }
+    @media (max-width: 1140px) {
+      header strong {
+        font-size: 0;
+      }
+      #modes button {
+        padding: 7px;
+        font-size: 12px;
+      }
+    }
+    @media (max-width: 800px) {
+      #modes button {
+        padding: 6px 4px;
+        font-size: 11px;
+      }
+    }
+    @media (max-width: 370px) {
+      #modes button {
+        font-size: 10px;
+        padding: 6px 3px;
+      }
+    }
+    #loadout {
+      margin-top: 5px;
+      font-size: 12px;
+    }
+    #detail .loadChoice {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: #21465b;
+      border: 1px solid #6191a4;
+      padding: 12px;
+      color: white;
+    }
+    #detail .loadChoice:hover,
+    #detail .loadChoice:focus {
+      border-color: #ffbd65;
+      background: #2d5364;
+    }
+    #detail .loadChoice strong {
+      font: bold 17px Arial;
+      letter-spacing: 0;
+      color: #ffbd65;
+      margin-bottom: 5px;
+    }
+    #detail .loadChoice small {
+      margin-top: 5px;
+      letter-spacing: 0.4px;
+    }
+    .cockpit[data-plane='8'] {
+      --rim: #241c42;
+      --accent: #c5f880;
+    }
+    .racing[data-plane='8'] #task {
+      border-color: #c5f880;
+    }
+    .racing[data-plane='8'] #task small {
+      color: #dafa93;
+    }
+    @media (max-width: 430px) {
+      #modes button {
+        font-size: clamp(10px, 2.8vw, 12px);
+        padding: 6px clamp(2px, calc(8vw - 25px), 6px);
+        min-height: 32px;
+      }
+    }
+  </style>
+  <body>
+    <header>
+      <strong
+        ><svg width="39" height="31" viewBox="0 0 39 31">
+          <path
+            fill="#ffb455"
+            d="M0 3h39l-8 7H7zm9 10h19l-7 6h-6zm8 9h10l-5 6z"
+          /></svg
+        >FLIGHTLINE</strong
+      >
+      <nav id="modes">
+        <button>Approach</button><button>Free flight</button
+        ><button>Takeoff</button><button>Trials</button
+        ><button id="shuttle" title="Skyhawk passenger shuttle to Luma Key (J)">
+          Shuttle
+        </button>
+        <button id="ridge" title="Vale T9 · Ridge race (V)">Ridge</button>
+        <button id="sonic" title="Solace D2 · Offshore survey (M)">Mach</button>
+      </nav>
+      <nav>
+        <select aria-label="Aircraft" id="plane"></select
+        ><button id="sound" title="Toggle sound">Sound off</button
+        ><button id="pause" title="Pause">Ⅱ</button>
+      </nav>
+    </header>
+    <div id="task">
+      <small id="location">CAPE AURELIA &nbsp; / &nbsp; RWY 36</small
+      ><b id="goal"></b>
+      <div id="hint"></div>
+      <div id="targets" hidden></div>
+      <button id="loadout">Atlas freight · U</button>
+      <small id="trim" hidden></small>
+    </div>
+    <section id="guide" class="glass" hidden>
+      <div class="row">
+        <small id="tracking">PROJECTED TRACK</small><span id="wind"></span>
+      </div>
+      <div id="track"><i></i><b id="marker"></b></div>
+      <div class="row"><span id="offset"></span><span id="range"></span></div>
+      <div id="cue"></div>
+      <div id="speedCue" hidden></div>
+      <div id="sink" hidden></div>
+    </section>
+    <div id="notice" hidden></div>
+    <div id="pad">
+      ↑ ↓ &nbsp; Pitch &nbsp; · &nbsp; ← → &nbsp; Bank &nbsp; · &nbsp; A D
+      &nbsp; Rudder &nbsp; · &nbsp; W S &nbsp; Power
+      <button id="freight" title="Fly a Kestrel C12 to Luma Key">
+        Island freight · K
+      </button>
+    </div>
+    <footer>
+      <div id="stats" class="glass"></div>
+      <nav>
+        <button id="deckEntry" title="Cockpit (2)">Cockpit</button
+        ><button id="view"></button><button id="help">Controls</button
+        ><button id="retry">↻ Retry</button>
+      </nav>
+    </footer>
+    <div id="status" role="status" hidden></div>
+    <div id="dash" hidden>
+      <div class="console">
+        <div class="legend">POWER <b id="cmdPower"></b></div>
+        <input
+          id="lever"
+          type="range"
+          min="0"
+          max="100"
+          step="1"
+          aria-label="Throttle percent"
+        />
+        <div class="switchrow">
+          <button title="Decrease throttle by 10%" id="down">−</button
+          ><button id="power">IDLE</button
+          ><button title="Increase throttle by 10%" id="up">+</button>
+        </div>
+        <div class="legend trimrow">TRIM <b id="trimRead"></b></div>
+        <div class="switchrow">
+          <button title="Nose down" id="trimDn">↓</button
+          ><button title="Center trim" id="neutral">ZERO</button
+          ><button title="Nose up" id="trimUp">↑</button>
+        </div>
+      </div>
+      <canvas
+        id="dials"
+        width="2000"
+        height="600"
+        aria-label="Flight instruments"
+      ></canvas>
+      <div class="console">
+        <div class="legend" id="typeLabel"></div>
+        <button id="flap"></button><button id="gear"></button>
+        <button id="special"></button>
+        <button id="brake">HOLD BRAKE</button>
+      </div>
+    </div>
+    <div id="panel" hidden>
+      <small id="caption"></small>
+      <h1 id="title"></h1>
+      <p id="detail"></p>
+      <button class="active" id="resume">Resume</button
+      ><button id="again">Restart</button
+      ><button id="next" hidden>Next trial →</button>
+    </div>
+    <!--bundle-->
+  </body>
+</html>
